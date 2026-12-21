@@ -1,0 +1,48 @@
+# Copyright (C) 2025 Microchip Technology Inc. and its subsidiaries
+#
+# SPDX-License-Identifier: MIT
+#
+# ZI DUAL board (hardware/ZI_SAMA7_DUAL): the AIO board with a second camera,
+# the ESP32-C6's UART on the SAMA7 and the AIO's I2C pin swap fixed. A copy of
+# sama7g54_ZI_aio_linux; only the board tag differs. The panel pins (and so
+# driver/spwm_logo.c) are the AIO's, and nothing here touches the pins that
+# moved (ESP32 EN/GPIO9/UART, camera enables, CAM_SEL, RADAR_EN, I2C).
+#
+# This bootstrap is not field-updatable. CONFIG_ARG_BOARD tags the kernel
+# command line so one rootfs picks the DUAL device tree (sama7g54-zi-dual),
+# the DUAL radar pins and the ESP32 flashing service. Bump zi.bootstrap= on
+# every build that gets flashed to production units.
+#
+# SAMA7G54D1GT-I/4UB SiP variant: 1 Gbit (128 MiB) integrated DDR3L
+# (W631GU6NB die). The MCP16501 PMIC runs on its OTP defaults (no
+# at91bootstrap voltage select).
+CONFIG_SAMA7G5=y
+CONFIG_CPU_CLK_1000MHZ=y
+CONFIG_DDR_SET_BY_DEVICE=y
+CONFIG_DDR_W631GU6NB12I=y
+CONFIG_MEM_CLOCK_533=y
+CONFIG_DEBUG=y
+CONFIG_NANDFLASH=y
+CONFIG_NAND_TIMING_MODE=y
+CONFIG_NAND_DMA_SUPPORT=y
+CONFIG_LOAD_LINUX=y
+CONFIG_OVERRIDE_CMDLINE=y
+CONFIG_LINUX_KERNEL_ARG_STRING="CONFIG_ARG_CONSOLE CONFIG_ARG_MTD CONFIG_ARG_ROOT CONFIG_ARG_ROOTFSTYPE CONFIG_ARG_RW CONFIG_ARG_ROOTWAIT CONFIG_ARG_CMA CONFIG_ARG_BOARD"
+CONFIG_ARG_CONSOLE="console=ttyS0,115200 loglevel=4"
+CONFIG_ARG_MTD=" mtdparts=atmel_nand:256k(reserved0),1M(uboot),256k(reserved1),512k(dtb),6M(kernel),-(rootfs)"
+CONFIG_ARG_ROOT=" ubi.block=0,rootfs_a root=/dev/ubiblock0_0"
+CONFIG_ARG_ROOTFSTYPE=" rootfstype=squashfs ubi.mtd=rootfs"
+CONFIG_ARG_RW=" ro"
+CONFIG_ARG_ROOTWAIT=" rootwait"
+# Pin CMA explicitly: V4L2/ISC buffers fit in <4 MB; default was reserving
+# 64 MB (50% of the D1GT's 128 MB DDR), starving userspace + page cache.
+CONFIG_ARG_CMA=" cma=8M"
+CONFIG_ARG_BOARD=" zi.board=dual zi.bootstrap=ZI-DUAL-1"
+CONFIG_IMAGE_NAME="zImage"
+# CONFIG_REDIRECT_ALL_INTS_AIC is not set
+CONFIG_TZC400=y
+# No FLEXCOM10: on the AIO its IOSET 2 pins are PC30 (SCREEN_EN) and PC31,
+# and nothing here uses a TWI bus (the PMIC runs on its OTP defaults).
+CONFIG_WDTS=y
+CONFIG_SPWM_LOGO=y
+CONFIG_SPWM_LOGO_DCLK_SLOWDOWN=2
